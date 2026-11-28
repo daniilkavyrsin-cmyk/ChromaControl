@@ -23,8 +23,18 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      
       - name: Extract ZIP
-        run: unzip -o ChromaControl_MobileBuild.zip -d .
+        run: |
+          ZIP=$(find . -maxdepth 1 -type f -iname '*FIXED*.zip' | head -n 1)
+          if [ -z "$ZIP" ]; then
+            echo "Fixed ZIP archive not found!"
+            ls -la
+            exit 1
+          fi
+          echo "Extracting $ZIP"
+          unzip -o "$ZIP" -d .
+
 
       - name: Build APK
         working-directory: ChromaControl
