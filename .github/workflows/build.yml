@@ -36,6 +36,24 @@ jobs:
           unzip -o "$ZIP" -d .
 
 
+      - name: Apply new launcher icon
+        run: |
+          python -m pip install --quiet pillow
+          base64 -d chromacontrol_launcher.png.b64 > chromacontrol_launcher.png
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          src = Image.open("chromacontrol_launcher.png").convert("RGBA")
+          root = Path("ChromaControl/app/src/main/res")
+          for folder, size in [("mipmap-mdpi",48),("mipmap-hdpi",72),("mipmap-xhdpi",96),("mipmap-xxhdpi",144),("mipmap-xxxhdpi",192)]:
+              target = root / folder / "ic_launcher.png"
+              target.parent.mkdir(parents=True, exist_ok=True)
+              src.resize((size,size), Image.Resampling.LANCZOS).save(target, "PNG", optimize=True)
+          foreground = root / "drawable-nodpi" / "ic_launcher_foreground.png"
+          foreground.parent.mkdir(parents=True, exist_ok=True)
+          src.save(foreground, "PNG", optimize=True)
+          PY
+
       - name: Build APK
         working-directory: ChromaControl
         run: gradle --no-daemon assembleDebug
